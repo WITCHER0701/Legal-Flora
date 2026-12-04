@@ -9,6 +9,12 @@
     "api/index.js": { "maxDuration": 60 }
   },
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "legal-flora.vercel.app" }],
+      "destination": "https://www.legalflora.com/:path*",
+      "permanent": true
+    },
     { "source": "/about", "destination": "/", "permanent": true },
     { "source": "/index", "destination": "/", "permanent": true }
   ],
