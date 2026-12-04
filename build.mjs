@@ -2,8 +2,9 @@ import { build } from 'esbuild';
 import { basename, join, resolve } from 'node:path';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import seo from './tools/seo.cjs';
 
-if (process.env.VERCEL === '1') {
+if (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'preview') {
   const { configurationIssues } = createRequire(import.meta.url)('./lib/supabase.js');
   const issues = configurationIssues();
   if (issues.length) throw new Error(`Set these Vercel environment variables before deploying: ${issues.join(', ')}`);
@@ -26,8 +27,12 @@ const names = Object.fromEntries(Object.entries(assets.metafile.outputs)
   .filter(([, info]) => info.entryPoint)
   .map(([output, info]) => [basename(info.entryPoint), basename(output)]));
 
-for (const page of ['index.html', 'services.html', 'funding.html', 'incubation.html', 'approach.html', 'process.html', 'contact.html', 'admin.html', 'privacy.html']) {
+for (const page of ['index.html', 'services.html', 'funding.html', 'incubation.html', 'approach.html', 'process.html', 'contact.html', 'admin.html', 'privacy.html', '404.html']) {
   let html = await readFile(join(root, page), 'utf8');
+  if (process.env.VERCEL_ENV === 'preview') {
+    html = html.replace(/<meta name="robots"[^>]*>/g, '')
+      .replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>');
+  }
   for (const [source, output] of Object.entries(names)) {
     html = html.replaceAll(`href="${source}"`, `href="${output}"`)
       .replaceAll(`src="${source}"`, `src="${output}"`);
@@ -36,6 +41,7 @@ for (const page of ['index.html', 'services.html', 'funding.html', 'incubation.h
 }
 for (const asset of ['logo.webp', 'favicon.png']) await cp(join(root, asset), join(outdir, asset));
 await cp(join(root, 'resources'), join(outdir, 'resources'), { recursive: true });
+seo.writeCrawlFiles(outdir, process.env.VERCEL_ENV === 'preview');
 
 // Netlify and Cloudflare Pages honor this file. Other hosts need equivalent rules.
 await writeFile(join(outdir, '_headers'), `/*.html

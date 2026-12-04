@@ -16,7 +16,7 @@ This repository builds the public site into `dist/` and runs its API as one Verc
    | `SUPABASE_SECRET_KEY` | `sb_secret_...` in API Keys | Server-only database and Auth admin requests |
    | `ADMIN_EMAIL` | The confirmed admin Auth user's email | Restricts dashboard sign-in to that user |
 
-   Set the same four values under **Vercel Project → Settings → Environment Variables** for **Production** (and Preview if you use preview deployments). Choose **Secret** for `SUPABASE_SECRET_KEY`. `SUPABASE_URL` may be the project URL or its `/rest/v1/` URL. Vercel does not receive your uncommitted `.env.local` from GitHub. Never commit `.env.local` or put `SUPABASE_SECRET_KEY` in browser code.
+   Set the same four values under **Vercel Project → Settings → Environment Variables** for **Production**. Static previews build without these values. If you need working forms and admin sign-in in Preview, configure the four variables for a separate Supabase preview project. Choose **Secret** for `SUPABASE_SECRET_KEY`. `SUPABASE_URL` may be the project URL or its `/rest/v1/` URL. Vercel does not receive your uncommitted `.env.local` from GitHub. Never commit `.env.local` or put `SUPABASE_SECRET_KEY` in browser code.
 
    **If the live consultation form says the server is unavailable:** check these four Vercel variables, then create a **new production deployment** from **Deployments → Redeploy**. Changes to environment variables do not update an existing deployment. The build now reports missing variable names and stops instead of publishing a broken form; it never prints their values.
 
@@ -28,17 +28,23 @@ For a local preview with working API routes, run `npm run dev` after creating `.
 
 Run `node tools/check_supabase.js` for a read-only check of table access, the dashboard function, and the admin Auth user. It reads `.env.local` and prints no keys or database rows.
 
-With the local preview running, `node tools/smoke_lead.js` sends one synthetic lead through `/api/lead`, verifies that Supabase stored it, and deletes it. It needs network access. A successful form submission saves a yes/no marker in the visitor's browser so the automatic consultation prompt does not return there; no name, email or phone is stored in that marker.
+With the local preview running, `node tools/smoke_lead.js` sends one synthetic lead through `/api/lead`, verifies that Supabase stored it, and deletes it. It needs network access. A successful form submission saves a yes/no marker in the visitor's browser so the form is not presented again in that browser; no name, email or phone is stored in that marker.
+
+## Search visibility
+
+Edit page titles and descriptions in `tools/seo.cjs`, then run `npm run seo:refresh` to update the source HTML and `npm test` to check the built site. The build generates `robots.txt` and `sitemap.xml`.
+
+After production deployment, check that `https://www.legalflora.com/robots.txt` and `https://www.legalflora.com/sitemap.xml` return HTTP 200. Submit the sitemap from the site's verified Google Search Console property and inspect the homepage, services, funding and incubation URLs. Use Search Console to monitor indexing and search impressions. If Legal Flora has an eligible Google Business Profile, keep its website, phone and business details consistent with the site.
 
 ## Open the admin dashboard
 
-Go to `https://legalflora.com/admin`. Locally, use `http://127.0.0.1:8766/admin` while `npm run dev` is running. Sign in with the admin email set in `ADMIN_EMAIL` and the password you set for that same user in **Supabase → Authentication → Users**. Do not enter the Supabase project secret key as the password. If the admin user has no password yet, set or reset it in Supabase. The admin page can load before the API is configured, but login will not work until the Vercel variables are set and the production site is redeployed.
+Go to `https://www.legalflora.com/admin`. Locally, use `http://127.0.0.1:8766/admin` while `npm run dev` is running. Sign in with the admin email set in `ADMIN_EMAIL` and the password you set for that same user in **Supabase → Authentication → Users**. Do not enter the Supabase project secret key as the password. If the admin user has no password yet, set or reset it in Supabase. The admin page can load before the API is configured, but login will not work until the Vercel variables are set and the production site is redeployed.
 
 ## API and data notes
 
 - `/api/admin/login` expects the admin **email** and password. The dashboard login field sends the email as `username` for compatibility. Login attempts are recorded in `login_events`.
 - The consultation popup sends name, email and phone to `/api/lead`. The API validates the fields, applies an IP-based request limit and ignores the hidden spam field before inserting into `leads`. The admin dashboard reads the same table. Visitor email addresses are unverified.
-- The optional analytics banner appears until a visitor accepts or declines. Its choice is stored in `lf_analytics` and logged to `consent_events`. The automatic consultation popup waits for that choice, then appears once per tab; consultation buttons can open it immediately. Visitors can reopen the analytics banner through **Cookie choices** in the footer.
+- The optional analytics banner appears until a visitor accepts or declines. Its choice is stored in `lf_analytics` and logged to `consent_events`. Consultation buttons open the enquiry form. Visitors can reopen the analytics banner through **Cookie choices** in the footer.
 - The admin cookie contains only a random session token. Its hash, expiry and CSRF token are in `admin_sessions`. Sessions last eight hours; logout deletes the server record.
 - `lf_analytics` is a first-party browser preference cookie. `/api/consent` stores the yes/no choice and a random tab ID; `/api/track` accepts analytics only after opt-in. Raw cookie headers are not stored.
 - `/api/admin/data` returns bounded pages of at most 100 rows per collection. CSV export includes leads, site events, sign-in attempts and cookie choices, capped at 10,000 total rows to keep a single serverless invocation bounded.

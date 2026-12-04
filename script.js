@@ -1,14 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- Loader ---
-    const loader = document.getElementById('loader');
-    const hideLoader = () => {
-        if (loader && !loader.classList.contains('hidden')) {
-            loader.classList.add('hidden');
-        }
-    };
-    window.addEventListener('load', () => setTimeout(hideLoader, 300));
-    setTimeout(hideLoader, 1500); // Fallback guarantee
-
     // --- Header Scroll Effect ---
     const header = document.getElementById('header');
     const disclaimerTrack = document.getElementById('disclaimerTrack');
@@ -41,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
             rootMargin: '0px 0px -40px 0px'
         });
         revealElements.forEach(el => revealObserver.observe(el));
+        document.documentElement.classList.add('reveal-enabled');
     } else {
         revealElements.forEach(el => el.classList.add('active'));
     }
@@ -87,7 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const contactForm = document.getElementById('contactForm');
     const status = document.getElementById('formStatus');
     let opener = null;
-    const promptKey = 'lf_consultation_prompt_seen';
     const submittedKey = 'lf_consultation_submitted';
     const hasSubmitted = () => {
         try { if (localStorage.getItem(submittedKey) === 'yes') return true; } catch { /* Use the cookie fallback. */ }
@@ -96,13 +86,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const markSubmitted = () => {
         try { localStorage.setItem(submittedKey, 'yes'); } catch { /* Use the cookie fallback. */ }
         document.cookie = `lf_consultation_sent=yes; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-    };
-    const promptSeen = () => {
-        if (hasSubmitted()) return true;
-        try { return sessionStorage.getItem(promptKey) === 'yes'; } catch { return false; }
-    };
-    const markPromptSeen = () => {
-        try { sessionStorage.setItem(promptKey, 'yes'); } catch { /* Popup still works without storage. */ }
     };
 
     const setStatus = (message) => { if (status) status.textContent = message; };
@@ -121,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const openConsultation = (control) => {
         if (!dialog?.showModal || dialog.open) return;
         opener = control || document.activeElement;
-        markPromptSeen();
         dialog.showModal();
         if (hasSubmitted()) {
             contactForm.hidden = true;
@@ -140,15 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
             openConsultation(control);
         });
     });
-    let autoPromptTimer;
-    const scheduleAutoPrompt = (delay) => {
-        if (!dialog || promptSeen()) return;
-        window.clearTimeout(autoPromptTimer);
-        autoPromptTimer = window.setTimeout(() => {
-            if (promptSeen() || document.visibilityState !== 'visible' || document.body.classList.contains('nav-open')) return;
-            openConsultation();
-        }, delay);
-    };
     document.getElementById('consultationClose')?.addEventListener('click', () => dialog.close());
     dialog?.addEventListener('close', () => opener?.focus());
     if (contactForm) {
@@ -160,7 +133,6 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await postJson('/api/lead', fields);
                 markSubmitted();
-                window.clearTimeout(autoPromptTimer);
                 contactForm.reset();
                 contactForm.hidden = true;
                 setStatus('Thanks. We received your details and will contact you soon.');
@@ -200,7 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
             body: JSON.stringify({ id: visitorId(), accepted: choice === 'yes' })
         }).catch(() => {});
         if (choice === 'yes') track('visit', { page: location.pathname });
-        scheduleAutoPrompt(1500);
     };
     const track = (type, payload = {}) => {
         if (readChoice() !== 'yes') return;
@@ -211,7 +182,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }).catch(() => {});
     };
     showConsent(!readChoice());
-    if (readChoice()) scheduleAutoPrompt(8000);
     if (readChoice() === 'yes') track('visit', { page: location.pathname });
     document.getElementById('consentAccept')?.addEventListener('click', () => saveChoice('yes'));
     document.getElementById('consentReject')?.addEventListener('click', () => saveChoice('no'));

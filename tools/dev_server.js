@@ -17,7 +17,8 @@ const api = require('../api/index');
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp',
-  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8'
 };
 const aliases = new Map([
   ['/', '/index.html'], ['/admin', '/admin.html'],
@@ -67,7 +68,11 @@ const server = http.createServer(async (req, res) => {
     if (!file.startsWith(dist + path.sep)) { res.writeHead(403); res.end(); return; }
     let data;
     try { data = await fs.readFile(file); }
-    catch { res.writeHead(404); res.end('Not found'); return; }
+    catch {
+      const notFound = await fs.readFile(path.join(dist, '404.html'));
+      res.writeHead(404, { 'Content-Type': mime['.html'], 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : notFound); return;
+    }
     res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch (error) {
