@@ -16,7 +16,7 @@ This repository builds the public site into `dist/` and runs its API as one Verc
    | `SUPABASE_SECRET_KEY` | `sb_secret_...` in API Keys | Server-only database and Auth admin requests |
    | `ADMIN_EMAIL` | The confirmed admin Auth user's email | Restricts dashboard sign-in to that user |
 
-   Set the same four values under **Vercel Project → Settings → Environment Variables** for **Production** (and Preview if you use preview deployments). Choose **Secret** for `SUPABASE_SECRET_KEY`. `SUPABASE_URL` may be the project URL or its `/rest/v1/` URL. Vercel does not receive your uncommitted `.env.local` from GitHub. Never commit `.env.local` or put `SUPABASE_SECRET_KEY` in browser code.
+   Set the same four values under **Vercel Project → Settings → Environment Variables** for **Production**. Static previews build without these values. If you need working forms and admin sign-in in Preview, configure the four variables for a separate Supabase preview project. Choose **Secret** for `SUPABASE_SECRET_KEY`. `SUPABASE_URL` may be the project URL or its `/rest/v1/` URL. Vercel does not receive your uncommitted `.env.local` from GitHub. Never commit `.env.local` or put `SUPABASE_SECRET_KEY` in browser code.
 
    **If the live consultation form says the server is unavailable:** check these four Vercel variables, then create a **new production deployment** from **Deployments → Redeploy**. Changes to environment variables do not update an existing deployment. The build now reports missing variable names and stops instead of publishing a broken form; it never prints their values.
 

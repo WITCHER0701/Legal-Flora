@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import seo from './tools/seo.cjs';
 
-if (process.env.VERCEL === '1') {
+if (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'preview') {
   const { configurationIssues } = createRequire(import.meta.url)('./lib/supabase.js');
   const issues = configurationIssues();
   if (issues.length) throw new Error(`Set these Vercel environment variables before deploying: ${issues.join(', ')}`);
