@@ -20,11 +20,9 @@ const mime = {
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8'
 };
-const aliases = new Map([
-  ['/', '/index.html'], ['/admin', '/admin.html'],
-  ['/privacy', '/privacy.html'], ...['services', 'funding', 'incubation', 'approach', 'process', 'contact']
-    .map(name => ['/' + name, '/' + name + '.html'])
-]);
+const pageNames = [...Object.keys(require('./seo.cjs').pages), 'admin'];
+const aliases = new Map(pageNames.map(name => [name === 'index' ? '/' : '/' + name, '/' + name + '.html']));
+const oldPageRedirects = new Map(Array.from(aliases, ([route, filename]) => [filename, route]));
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -58,9 +56,9 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/about' || url.pathname === '/index') {
       res.writeHead(308, { Location: '/' + url.search, 'Cache-Control': 'no-store' }); res.end(); return;
     }
-    const oldPage = /^\/(index|services|funding|incubation|approach|process|contact|admin|privacy)\.html$/.exec(url.pathname);
-    if (oldPage) {
-      res.writeHead(308, { Location: (oldPage[1] === 'index' ? '/' : '/' + oldPage[1]) + url.search,
+    const oldPageTarget = oldPageRedirects.get(url.pathname);
+    if (oldPageTarget) {
+      res.writeHead(308, { Location: oldPageTarget + url.search,
         'Cache-Control': 'no-store' }); res.end(); return;
     }
     const requested = aliases.get(url.pathname) || decodeURIComponent(url.pathname);

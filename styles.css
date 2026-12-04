@@ -54,6 +54,12 @@ body.nav-open { overflow: hidden; }
 .page-intro h1 { font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.14; margin: .5rem 0 1rem; }
 .page-intro p { max-width: 40rem; margin-bottom: 1.5rem; }
 .service-guide-links { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin: 0 0 1.5rem; }
+.service-breadcrumbs { display: flex; flex-wrap: wrap; gap: .4rem .7rem; font-size: .95rem; margin-bottom: .65rem; }
+.service-breadcrumbs a::after { content: "/"; display: inline-block; margin-left: .7rem; color: var(--text-muted); }
+.service-detail-prose { max-width: 45rem; margin-inline: auto; }
+.service-detail-prose h2 { margin: 1.5rem 0 .5rem; }
+.service-detail-prose p, .service-detail-prose ul { margin-bottom: .85rem; }
+.service-detail-prose ul { padding-inline-start: 1.35rem; }
 #services article[id] { scroll-margin-top: 8rem; }
 #services .list-card p + p { margin-top: .75rem; }
 .feature-callout { margin: 1.5rem 0; padding: 1.3rem 1.5rem; border-left: 5px solid var(--accent); border-radius: 1rem; background: #fff; box-shadow: 0 10px 30px rgba(11,25,44,.08); text-align: left; }
