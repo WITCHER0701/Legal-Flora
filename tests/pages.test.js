@@ -25,7 +25,7 @@ test('public navigation uses separate pages and each page has the light consulta
     assert.doesNotMatch(html, /href="(?:index|services|funding|incubation|approach|process|contact|privacy)\.html"/);
   }
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(home, /Business consultancy for <span>startups and MSMEs in Jaipur/);
+  assert.match(home, /<h1>Legal Flora <span>Business Solution LLP<\/span><\/h1>/);
   assert.match(home, /Get help with your DPIIT recognition application/);
   assert.match(home, /For government funding applications, we help prepare the required documents from start to finish/);
   const feature = home.match(/<div class="feature-callout"[\s\S]*?<\/div>/)?.[0] || '';
