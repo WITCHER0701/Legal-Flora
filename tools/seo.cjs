@@ -2,8 +2,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const origin = 'https://www.legalflora.com';
+const brand = 'Legal Flora';
+const legalName = 'Legal Flora Business Solution LLP';
 const pages = {
-  index: { title: 'Startup & MSME Consultants in Jaipur | Legal Flora', label: 'Home', description: 'Legal Flora helps startups, MSMEs and NGOs in Jaipur with business registration, GST, licences, funding applications and incubation support.' },
+  index: { title: `${legalName} | Business Consultants in Jaipur`, label: 'Home', description: 'Official website of Legal Flora Business Solution LLP, a Jaipur consultancy for company registration, GST, licences, funding applications and startup support.' },
   services: { title: 'Startup & MSME Business Services in Jaipur | Legal Flora', label: 'Business services', description: 'Explore Legal Flora’s Jaipur business services for startups, MSMEs and NGOs, including registrations, compliance, licences, funding and digital support.', services: ['Business registration support', 'GST registration and taxation support', 'MSME/Udyam and DPIIT application support', 'Trademark and compliance support'] },
   'company-registration-jaipur': {
     title: 'Company Registration Services in Jaipur | Legal Flora',
@@ -31,14 +33,14 @@ function metadata(key) {
   const page = pages[key], url = pageUrl(key);
   const organization = {
     '@type': 'Organization', '@id': origin + '/#organization',
-    name: 'Legal Flora', legalName: 'Legal Flora Business Solution LLP', url: origin + '/',
+    name: brand, legalName, url: origin + '/',
     logo: { '@type': 'ImageObject', url: origin + '/logo.webp', width: 600, height: 600 },
     telephone: '+91-9358849638', email: 'info@legalflora.com',
     address: { '@type': 'PostalAddress', addressLocality: 'Jaipur', addressRegion: 'Rajasthan', addressCountry: 'IN' },
     contactPoint: { '@type': 'ContactPoint', telephone: '+91-9358849638', email: 'info@legalflora.com', contactType: 'customer service' }
   };
   const graph = [organization,
-    { '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: 'Legal Flora', publisher: { '@id': organization['@id'] }, inLanguage: 'en-IN' },
+    { '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: brand, alternateName: legalName, publisher: { '@id': organization['@id'] }, inLanguage: 'en-IN' },
     { '@type': key === 'contact' ? 'ContactPage' : 'WebPage', '@id': url + '#webpage', url, name: page.title, description: page.description, inLanguage: 'en-IN', isPartOf: { '@id': origin + '/#website' }, about: { '@id': organization['@id'] }, ...(key !== 'index' ? { breadcrumb: { '@id': url + '#breadcrumb' } } : {}) }
   ];
   if (key !== 'index') {

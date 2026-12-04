@@ -43,6 +43,11 @@ for (const page of [...publicPages, 'admin.html', '404.html']) {
 for (const asset of ['logo.webp', 'favicon.png']) await cp(join(root, asset), join(outdir, asset));
 await cp(join(root, 'resources'), join(outdir, 'resources'), { recursive: true });
 seo.writeCrawlFiles(outdir, process.env.VERCEL_ENV === 'preview');
+// IndexNow checks this public proof file on the canonical host after a submission.
+if (process.env.VERCEL_ENV !== 'preview') {
+  const indexNowProof = 'c9fb315e273b80ca8090054aa3573207.txt';
+  await cp(join(root, indexNowProof), join(outdir, indexNowProof));
+}
 
 // Netlify and Cloudflare Pages honor this file. Other hosts need equivalent rules.
 await writeFile(join(outdir, '_headers'), `/*.html
