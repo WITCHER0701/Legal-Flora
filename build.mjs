@@ -27,7 +27,8 @@ const names = Object.fromEntries(Object.entries(assets.metafile.outputs)
   .filter(([, info]) => info.entryPoint)
   .map(([output, info]) => [basename(info.entryPoint), basename(output)]));
 
-for (const page of ['index.html', 'services.html', 'funding.html', 'incubation.html', 'approach.html', 'process.html', 'contact.html', 'admin.html', 'privacy.html', '404.html']) {
+const publicPages = Object.keys(seo.pages).map(key => key + '.html');
+for (const page of [...publicPages, 'admin.html', '404.html']) {
   let html = await readFile(join(root, page), 'utf8');
   if (process.env.VERCEL_ENV === 'preview') {
     html = html.replace(/<meta name="robots"[^>]*>/g, '')

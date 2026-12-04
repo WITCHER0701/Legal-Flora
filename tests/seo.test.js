@@ -6,7 +6,7 @@ const { origin } = require('../tools/seo.cjs');
 
 const root = join(__dirname, '..');
 const dist = name => readFileSync(join(root, 'dist', name), 'utf8');
-const publicPaths = ['/', '/services', '/funding', '/incubation', '/approach', '/process', '/contact', '/privacy'];
+const publicPaths = ['/', '/services', '/company-registration-jaipur', '/gst-services-jaipur', '/funding', '/incubation', '/approach', '/process', '/contact', '/privacy'];
 
 test('built sitemap, canonical URLs, metadata and structured data agree', () => {
   const urls = publicPaths.map(path => origin + path);
@@ -35,4 +35,18 @@ test('built sitemap, canonical URLs, metadata and structured data agree', () => 
   assert.match(dist('admin.html'), /name="robots" content="noindex/);
   assert.match(dist('404.html'), /name="robots" content="noindex/);
   assert.ok(dist('logo.webp').length > 0);
+});
+
+test('the Jaipur service pages are reachable from the homepage and Services hub', () => {
+  for (const route of ['/company-registration-jaipur', '/gst-services-jaipur']) {
+    for (const page of ['index.html', 'services.html']) {
+      const main = dist(page).match(/<main\b[\s\S]*?<\/main>/)[0];
+      assert.ok(main.includes(`href="${route}"`), `${page} should have a contextual link to ${route}`);
+    }
+    const detail = dist(route.slice(1) + '.html');
+    const graph = JSON.parse(detail.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
+    const trail = graph.find(node => node['@type'] === 'BreadcrumbList').itemListElement;
+    assert.deepEqual(trail.map(item => item.item), [origin + '/', origin + '/services', origin + route]);
+    assert.ok(graph.some(node => node['@type'] === 'Service' && node.areaServed?.name === 'Jaipur'));
+  }
 });
